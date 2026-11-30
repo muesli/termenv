@@ -6,6 +6,7 @@ package termenv
 import (
 	"fmt"
 	"io"
+	"os"
 	"strconv"
 	"strings"
 	"time"
@@ -242,6 +243,23 @@ func (o Output) termStatusReport(sequence int) (string, error) {
 	tty := o.TTY()
 	if tty == nil {
 		return "", ErrStatusReport
+	}
+
+	// A write-only terminal cannot consume the replies. RawConn keeps
+	// the Go-managed descriptor's blocking mode when inspecting it.
+	if f, ok := tty.(*os.File); ok {
+		conn, err := f.SyscallConn()
+		if err != nil {
+			return "", ErrStatusReport
+		}
+		var duplex bool
+		err = conn.Control(func(fd uintptr) {
+			flags, err := unix.FcntlInt(fd, unix.F_GETFL, 0)
+			duplex = err == nil && flags&unix.O_ACCMODE == unix.O_RDWR
+		})
+		if err != nil || !duplex {
+			return "", ErrStatusReport
+		}
 	}
 
 	if !o.unsafe {
