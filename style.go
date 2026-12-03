@@ -1,7 +1,6 @@
 package termenv
 
 import (
-	"fmt"
 	"strings"
 
 	"github.com/rivo/uniseg"
@@ -40,6 +39,8 @@ func (t Style) String() string {
 }
 
 // Styled renders s with all applied styles.
+// A full reset (\x1b[0m) within s resumes the outer style.
+// Consecutive full resets at the end of s are preserved.
 func (t Style) Styled(s string) string {
 	if t.profile == Ascii {
 		return s
@@ -53,7 +54,15 @@ func (t Style) Styled(s string) string {
 		return s
 	}
 
-	return fmt.Sprintf("%s%sm%s%sm", CSI, seq, s, CSI+ResetSeq)
+	const reset = CSI + ResetSeq + "m"
+	prefix := CSI + seq + "m"
+	end := len(s)
+	for strings.HasSuffix(s[:end], reset) {
+		end -= len(reset)
+	}
+
+	body := strings.ReplaceAll(s[:end], reset, reset+prefix)
+	return prefix + body + s[end:] + reset
 }
 
 // Foreground sets a foreground color.
