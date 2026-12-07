@@ -354,6 +354,7 @@ You can help improve this list! Check out [how to](ansi_compat.md) and open an i
 | foot             |            ✅             |        ✅         |           ✅           |
 | kitty            |            ✅             |        ✅         |           ✅           |
 | Konsole          |       ❌[^konsole]        |        ✅         |           ❌           |
+| [Mobile SSH (Android)](https://mobile-ssh.github.io/) | ✅ | ✅ | ✅[^mobile-ssh] |
 | rxvt             |            ❌             |        ❌         |           ❌           |
 | urxvt            |        ✅[^urxvt]         |        ❌         |           ✅           |
 | screen           |            ✅             |    ❌[^screen]    |           ❌           |
@@ -375,6 +376,7 @@ You can help improve this list! Check out [how to](ansi_compat.md) and open an i
 [^tmux]: OSC8 is not supported, for more info see [issue#911](https://github.com/tmux/tmux/issues/911).
 [^screen]: OSC8 is not supported, for more info see [bug#50952](https://savannah.gnu.org/bugs/index.php?50952).
 [^alacritty]: OSC8 is supported since [v0.11.0](https://github.com/alacritty/alacritty/releases/tag/v0.11.0)
+[^mobile-ssh]: Remote notifications must be enabled in the app's settings. The [feature documentation](https://mobile-ssh.github.io/features/) and [Android demo](https://mobile-ssh.github.io/assets/videos/graphics.mp4) cover OSC52 clipboard writes, OSC8 links, and OSC777 notifications.
 
 </details>
 
