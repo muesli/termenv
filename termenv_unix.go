@@ -232,10 +232,12 @@ func (o *Output) readNextResponse() (response string, isOSC bool, err error) {
 }
 
 func (o Output) termStatusReport(sequence int) (string, error) {
-	// screen/tmux can't support OSC, because they can be connected to multiple
-	// terminals concurrently.
+	// GNU screen does not answer OSC color queries itself and its passthrough
+	// replies can arrive after the cursor position response. tmux 3.4+ answers
+	// them directly, and tmux may expose a screen-* TERM while setting TMUX.
 	term := o.environ.Getenv("TERM")
-	if strings.HasPrefix(term, "screen") || strings.HasPrefix(term, "tmux") || strings.HasPrefix(term, "dumb") {
+	if strings.HasPrefix(term, "dumb") ||
+		(strings.HasPrefix(term, "screen") && o.environ.Getenv("TMUX") == "") {
 		return "", ErrStatusReport
 	}
 
