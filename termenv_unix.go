@@ -49,17 +49,54 @@ func (o *Output) ColorProfile() Profile {
 		return ANSI256
 	}
 
+	// Terminals that identify themselves with TERM_PROGRAM instead of a
+	// dedicated TERM entry still support 24-bit color.
+	switch o.environ.Getenv("TERM_PROGRAM") {
+	case
+		"ghostty",
+		"Hyper",
+		"iTerm.app",
+		"mintty",
+		"Tabby",
+		"vscode",
+		"WarpTerminal",
+		"WezTerm":
+		return TrueColor
+	}
+
 	switch term {
 	case
 		"alacritty",
+		"alacritty-direct",
 		"contour",
+		"contour-latest",
+		"foot",
+		"foot-direct",
+		"foot-extra",
+		"konsole",
+		"konsole-256color",
 		"rio",
+		"rio-direct",
+		"st",
+		"st-256color",
+		"terminology",
+		"termite",
 		"wezterm",
 		"xterm-ghostty",
-		"xterm-kitty":
+		"xterm-kitty",
+		"xterm-termite":
 		return TrueColor
 	case "linux", "xterm":
 		return ANSI
+	}
+
+	// Terminfo entries with these suffixes explicitly advertise 24-bit
+	// direct color support.
+	if strings.HasSuffix(term, "-direct") || strings.HasSuffix(term, "-truecolor") {
+		return TrueColor
+	}
+	if strings.HasPrefix(term, "st-") || strings.HasPrefix(term, "vte") {
+		return TrueColor
 	}
 
 	if strings.Contains(term, "256color") {
