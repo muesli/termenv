@@ -56,7 +56,8 @@ func (o *Output) ColorProfile() Profile {
 		"rio",
 		"wezterm",
 		"xterm-ghostty",
-		"xterm-kitty":
+		"xterm-kitty",
+		"xterm-witty":
 		return TrueColor
 	case "linux", "xterm":
 		return ANSI
